@@ -10,21 +10,25 @@ archivo = sys.argv[4]
 
 cliente.connect(server)
 if accion=="GET":
-    fichero=open(archivo, "rb")
-    while True:
-        datos=fichero.read(1024)
-        if not datos:
-            fichero.close()
-            break
+    cliente.sendall(f"GET FILE {archivo}".encode('utf-8'))
+    respuesta = cliente.recv(1024)
+    respuesta = respuesta.decode('utf-8')
+    if respuesta == "OK":
+        print("Recibir archivo")
+    else:
+        print("No existe el archivo")
+
 elif accion=="PUT":
     cliente.sendall(f"PUT FILE {archivo}".encode("utf-8"))
-    fichero=open(archivo, "rb")
-    while True:
-        datos=fichero.read(1024)
-        if not datos:
-            fichero.close()
-            break
-        cliente.sendall(datos)
+    preparado=cliente.recv(100)
+    if preparado.decode('utf-8') == "READY":
+        fichero=open(archivo, "rb")
+        while True:
+            datos=fichero.read(1024)
+            if not datos:
+                fichero.close()
+                break
+            cliente.sendall(datos)
 elif accion=="REMOVE":
     print("Elimina archivo")
 else:

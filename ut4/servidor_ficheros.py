@@ -1,6 +1,6 @@
 import socket, threading, os
 
-def atender_cliente(cliente_socket, direccion_puerto):
+def atender_cliente(cliente_socket):
     #Recibir comando
     comando=cliente_socket.recv(1024)
     comando=comando.decode('utf-8')
@@ -13,6 +13,7 @@ def atender_cliente(cliente_socket, direccion_puerto):
         cliente_socket.close()
     elif accion=="PUT FILE":
         file = open(archivo, "wb")
+        cliente_socket.sendall("READY".encode('utf-8'))
         while True:
             datos = cliente_socket.recv(1024)
             if not datos:
